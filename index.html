@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14090c" />
+  <title>O JULGAMENTO DE GUSTAVO — Processo nº 001/2026</title>
+  <style>
+    :root {
+      --bg-obsidian: #0d0709;
+      --bg-wine: #240c12;
+      --bg-wine-deep: #16070b;
+      --crimson: #6d1421;
+      --crimson-bright: #9e1b2c;
+      --paper: #efe6d5;
+      --paper-aged: #e3d6be;
+      --paper-edge: #c7b493;
+      --ink: #1e1513;
+      --ink-soft: #4a3a35;
+      --gold: #c8a45d;
+      --gold-dim: rgba(200, 164, 93, 0.36);
+      --font-serif: Georgia, "Times New Roman", Times, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --radius: 6px;
+      --transition-stage: 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, var(--bg-wine) 0%, var(--bg-obsidian) 72%);
+      color: var(--paper);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body.epilogue-mood {
+      background: radial-gradient(circle at 50% 10%, #3a141d 0%, #1b0a0f 58%, #0d0709 100%);
+    }
+
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.045;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.3) 0 1px, transparent 1px 4px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(16, 7, 10, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--gold-dim);
+    }
+
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .case-meta { display: flex; flex-direction: column; min-width: 0; }
+    .case-court {
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .case-number { font-family: var(--font-serif); font-size: 0.82rem; color: var(--paper); }
+
+    .topbar-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .audio-btn, .drawer-btn {
+      appearance: none;
+      background: rgba(239, 230, 213, 0.06);
+      border: 1px solid var(--gold-dim);
+      color: var(--paper);
+      border-radius: var(--radius);
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .audio-btn[aria-pressed="true"] { border-color: var(--gold); background: rgba(200, 164, 93, 0.16); }
+    .audio-dot { width: 7px; height: 7px; border-radius: 50%; background: #78675f; }
+    .audio-btn[aria-pressed="true"] .audio-dot { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+
+    .progress-track { height: 2px; background: rgba(200, 164, 93, 0.14); }
+    .progress-fill {
+      height: 100%;
+      width: 12.5%;
+      background: linear-gradient(90deg, var(--crimson-bright), var(--gold));
+      transition: width var(--transition-stage);
+    }
+
+    .stage-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(11, 5, 7, 0.96);
+      padding: 20px 16px;
+      overflow-y: auto;
+    }
+
+    .drawer-header {
+      max-width: 540px;
+      margin: 0 auto 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--gold);
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      border-bottom: 1px solid var(--gold-dim);
+      padding-bottom: 10px;
+    }
+
+    .drawer-close {
+      background: none;
+      border: 1px solid var(--gold-dim);
+      color: var(--paper);
+      border-radius: var(--radius);
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    .drawer-list { max-width: 540px; margin: 0 auto; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .drawer-item-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(239, 230, 213, 0.04);
+      border: 1px solid rgba(200, 164, 93, 0.22);
+      color: var(--paper);
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      font-family: var(--font-serif);
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .drawer-item-btn.is-current { border-color: var(--gold); background: rgba(158, 27, 44, 0.28); }
+
+    .viewport { max-width: 820px; margin: 0 auto; padding: 20px 14px 96px; }
+    .stage { display: none; opacity: 0; transform: translateY(14px); }
+    .stage.is-active { display: block; animation: stageEnter var(--transition-stage) forwards; }
+    .stage-epilogue.is-active { animation: epilogueEnter 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes stageEnter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes epilogueEnter { from { opacity: 0; transform: translateY(20px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .cover-frame {
+      position: relative;
+      margin-top: 12px;
+      padding: 40px 22px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(158, 27, 44, 0.24), transparent 62%),
+        linear-gradient(180deg, rgba(28, 10, 15, 0.95), rgba(13, 6, 8, 0.98));
+      border: 1px solid var(--gold-dim);
+      border-radius: var(--radius);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(200, 164, 93, 0.14);
+    }
+
+    .corner-ornament { position: absolute; width: 18px; height: 18px; border-color: var(--gold); opacity: 0.7; }
+    .corner-ornament.tl { top: 10px; left: 10px; border-top: 1.5px solid; border-left: 1.5px solid; }
+    .corner-ornament.tr { top: 10px; right: 10px; border-top: 1.5px solid; border-right: 1.5px solid; }
+    .corner-ornament.bl { bottom: 10px; left: 10px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+    .corner-ornament.br { bottom: 10px; right: 10px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+
+    .eyebrow { font-size: 0.72rem; letter-spacing: 0.16em; color: var(--gold); text-transform: uppercase; margin: 0 0 18px; }
+    .cover-title { font-family: var(--font-serif); font-size: clamp(1.95rem, 7vw, 3.1rem); line-height: 1.12; letter-spacing: 0.04em; margin: 0 0 16px; color: var(--paper); }
+    .cover-subtitle { font-family: var(--font-serif); font-style: italic; font-size: clamp(1rem, 3.8vw, 1.25rem); color: var(--paper-aged); margin: 0 auto 28px; max-width: 34ch; }
+
+    .classification-badge {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 18px;
+      border: 1px solid var(--crimson-bright);
+      background: rgba(109, 20, 33, 0.22);
+      border-radius: var(--radius);
+      margin-bottom: 28px;
+    }
+    .classification-badge span { font-size: 0.72rem; letter-spacing: 0.14em; color: #e8b7be; }
+    .classification-badge strong { font-family: var(--font-serif); font-size: 0.95rem; letter-spacing: 0.12em; color: var(--gold); }
+
+    .cover-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+    .document-sheet {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(199, 180, 147, 0.28), transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(109, 20, 33, 0.08), transparent 50%),
+        linear-gradient(180deg, var(--paper) 0%, var(--paper-aged) 100%);
+      color: var(--ink);
+      border-radius: var(--radius);
+      padding: 24px 18px 28px;
+      border: 1px solid var(--paper-edge);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(138, 108, 56, 0.35);
+      position: relative;
+    }
+    .epilogue-sheet { border-color: var(--gold); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(200, 164, 93, 0.55); }
+
+    .doc-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(30, 21, 19, 0.22);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+    .doc-tag { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+
+    .stamp-mini {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      border: 1.5px solid var(--crimson);
+      padding: 3px 8px;
+      border-radius: 3px;
+      transform: rotate(-2deg);
+    }
+    .stamp-mini.stamp-muted { color: #4f3a34; border-color: #4f3a34; }
+    .stamp-mini.stamp-gold { color: #7c5b1e; border-color: #7c5b1e; }
+
+    .doc-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 4.8vw, 1.75rem);
+      letter-spacing: 0.04em;
+      margin: 0 0 18px;
+      color: var(--bg-wine-deep);
+      border-left: 3px solid var(--crimson);
+      padding-left: 12px;
+    }
+
+    .doc-body p { font-family: var(--font-serif); font-size: clamp(0.98rem, 3.8vw, 1.1rem); line-height: 1.72; margin: 0 0 14px; color: var(--ink); }
+    .authorization-line { font-weight: 700; letter-spacing: 0.06em; color: var(--crimson) !important; margin-top: 18px !important; }
+
+    .communique-box {
+      margin-top: 22px;
+      padding: 18px 16px;
+      background: rgba(36, 12, 18, 0.06);
+      border: 1px solid rgba(109, 20, 33, 0.45);
+      border-left: 4px solid var(--crimson);
+      border-radius: 4px;
+    }
+    .communique-title { font-family: var(--font-serif); font-size: 1rem; letter-spacing: 0.09em; color: var(--crimson); margin: 0 0 12px; }
+
+    .charge-counter { font-size: 0.72rem; letter-spacing: 0.1em; color: var(--crimson); font-weight: 700; }
+    .charges-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .charges-list { display: grid; gap: 12px; }
+
+    .charge-card {
+      border: 1px solid rgba(30, 21, 19, 0.25);
+      background: rgba(255, 250, 240, 0.55);
+      border-radius: 4px;
+      padding: 14px;
+      transition: opacity 380ms ease, transform 380ms ease, border-color 300ms ease;
+    }
+    .charge-card.is-locked .charge-text { display: none; }
+    .charge-card.is-revealed { border-color: rgba(109, 20, 33, 0.48); animation: chargeReveal 420ms ease forwards; }
+
+    @keyframes chargeReveal { from { opacity: 0.35; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .charge-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .charge-title { font-family: var(--font-serif); font-size: 0.94rem; line-height: 1.38; margin: 0; color: var(--bg-wine-deep); }
+    .charge-trigger { flex-shrink: 0; background: var(--bg-wine-deep); color: var(--paper); border: 1px solid var(--gold-dim); border-radius: 4px; padding: 5px 10px; font-size: 0.72rem; cursor: pointer; }
+    .charge-card.is-revealed .charge-trigger { display: none; }
+    .charge-text { font-family: var(--font-serif); font-size: 0.98rem; line-height: 1.65; margin: 10px 0 0; color: var(--ink); }
+
+    .verdict-court-line { font-size: 0.82rem !important; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft) !important; }
+    .decision-label { font-weight: 700; letter-spacing: 0.12em; color: var(--crimson) !important; }
+
+    .verdict-seal-arena {
+      margin: 22px 0;
+      padding: 24px 16px;
+      border: 1px dashed rgba(109, 20, 33, 0.45);
+      border-radius: 4px;
+      text-align: center;
+      background: rgba(109, 20, 33, 0.04);
+    }
+
+    .verdict-stamp {
+      display: none;
+      margin: 14px auto 6px;
+      padding: 12px 26px;
+      border: 4px solid var(--crimson-bright);
+      border-radius: 4px;
+      box-shadow: inset 0 0 0 2px rgba(158, 27, 44, 0.35), 0 8px 20px rgba(109, 20, 33, 0.22);
+    }
+    .verdict-stamp.is-stamped { display: inline-block; animation: stampImpact 420ms cubic-bezier(0.18, 0.95, 0.35, 1.15) forwards; }
+    .stamp-text { font-family: var(--font-serif); font-size: clamp(1.8rem, 8vw, 2.8rem); font-weight: 700; letter-spacing: 0.18em; color: var(--crimson-bright); }
+
+    @keyframes stampImpact {
+      0% { opacity: 0; transform: scale(2.4) rotate(-14deg); }
+      70% { opacity: 1; transform: scale(0.94) rotate(-5deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+    }
+
+    .penalties-list { list-style: none; padding: 0; margin: 16px 0 22px; display: grid; gap: 12px; }
+    .penalties-list li {
+      font-family: var(--font-serif);
+      font-size: clamp(0.96rem, 3.7vw, 1.06rem);
+      line-height: 1.65;
+      padding: 12px 14px;
+      background: rgba(255, 250, 240, 0.58);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .dispositions-box { border-top: 1px solid rgba(30, 21, 19, 0.25); padding-top: 16px; }
+    .dispositions-title { font-family: var(--font-serif); font-size: 0.96rem; letter-spacing: 0.12em; color: var(--bg-wine-deep); margin: 0 0 10px; }
+    .edict-line { font-weight: 700; letter-spacing: 0.06em; color: var(--crimson) !important; }
+
+    .epilogue-lead { font-weight: 700; letter-spacing: 0.09em; color: var(--crimson) !important; }
+    .signoff { font-style: italic; margin-top: 22px !important; }
+    .signature { font-weight: 700; color: var(--bg-wine-deep) !important; }
+
+    .btn-primary, .btn-secondary, .btn-ghost-audio, .btn-link, .nav-btn { appearance: none; border-radius: var(--radius); cursor: pointer; font-size: 0.88rem; }
+    .btn-primary { background: linear-gradient(180deg, var(--crimson-bright), var(--crimson)); color: var(--paper); border: 1px solid var(--gold); padding: 14px 26px; letter-spacing: 0.14em; font-weight: 600; }
+    .btn-secondary { background: var(--bg-wine-deep); color: var(--paper); border: 1px solid var(--gold-dim); padding: 10px 16px; }
+    .btn-ghost-audio { background: transparent; color: var(--paper-aged); border: 1px solid var(--gold-dim); padding: 10px 16px; font-size: 0.8rem; }
+    .btn-link { background: none; border: none; color: var(--crimson); text-decoration: underline; padding: 10px 6px; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(15, 7, 10, 0.94);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--gold-dim);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nav-btn { background: rgba(239, 230, 213, 0.08); color: var(--paper); border: 1px solid var(--gold-dim); padding: 10px 14px; min-width: 104px; }
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .nav-next { background: var(--crimson); border-color: var(--gold); }
+    .stage-indicator { font-size: 0.78rem; letter-spacing: 0.08em; color: var(--gold); text-align: center; }
+
+    @media (min-width: 640px) {
+      .document-sheet { padding: 36px 40px 42px; }
+      .cover-frame { padding: 58px 42px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="theme-courtroom">
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <header class="topbar" id="topbar" hidden>
+    <div class="topbar-inner">
+      <div class="case-meta">
+        <span class="case-court">TRIBUNAL ESPECIAL — SEÇÃO DE CASOS EXTRAORDINÁRIOS</span>
+        <span class="case-number">PROCESSO Nº 001/2026</span>
+      </div>
+      <div class="topbar-controls">
+        <button type="button" class="audio-btn" id="audioToggle" aria-pressed="false" aria-label="Ativar ou desativar trilha sonora opcional">
+          <span class="audio-dot" aria-hidden="true"></span>
+          <span class="audio-label">Áudio: Off</span>
+        </button>
+        <button type="button" class="drawer-btn" id="drawerToggle" aria-expanded="false" aria-controls="stageDrawer">Autos</button>
+      </div>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <nav class="stage-drawer" id="stageDrawer" aria-label="Etapas do processo" hidden>
+    <div class="drawer-header">
+      <span>ÍNDICE DO PROCESSO Nº 001/2026</span>
+      <button type="button" class="drawer-close" id="drawerClose" aria-label="Fechar índice">✕</button>
+    </div>
+    <ol class="drawer-list" id="drawerList"></ol>
+  </nav>
+
+  <main class="viewport" id="viewport">
+    <section class="stage stage-cover is-active" data-stage="0" aria-label="Capa do julgamento">
+      <div class="dossier-frame cover-frame">
+        <div class="corner-ornament tl" aria-hidden="true"></div>
+        <div class="corner-ornament tr" aria-hidden="true"></div>
+        <div class="corner-ornament bl" aria-hidden="true"></div>
+        <div class="corner-ornament br" aria-hidden="true"></div>
+        <p class="eyebrow">TRIBUNAL ESPECIAL — SEÇÃO DE CASOS EXTRAORDINÁRIOS</p>
+        <h1 class="cover-title">O JULGAMENTO DE GUSTAVO</h1>
+        <p class="cover-subtitle">Existem casos que não poderiam passar sem julgamento.</p>
+        <div class="classification-badge">
+          <span>ACESSO RESTRITO • DOCUMENTO CONFIDENCIAL</span>
+          <strong>CASO Nº 001/2026</strong>
+        </div>
+        <div class="cover-actions">
+          <button type="button" class="btn-primary" id="enterCaseBtn">ACESSAR PROCESSO</button>
+          <button type="button" class="btn-ghost-audio" id="coverAudioToggle" aria-pressed="false">Trilha sonora opcional: ativar piano</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage" data-stage="1" aria-label="Abertura do processo">
+      <article class="document-sheet">
+        <div class="doc-header">
+          <span class="doc-tag">AUTO DE INSTAURAÇÃO • PROCESSO Nº 001/2026</span>
+          <span class="stamp-mini">AUTUADO</span>
+        </div>
+        <h2 class="doc-title">2. ABERTURA DO PROCESSO</h2>
+        <div class="doc-body">
+          <p>Após uma investigação minuciosa, foram reunidas evidências suficientes para instaurar um processo contra o indivíduo identificado como Gustavo.</p>
+          <p>O réu deverá comparecer perante este tribunal para responder por acusações que serão apresentadas no decorrer deste julgamento.</p>
+          <p>A promotoria afirma possuir provas irrefutáveis.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="stage" data-stage="2" aria-label="As sete acusações">
+      <article class="document-sheet">
+        <div class="doc-header">
+          <span class="doc-tag">PEÇA ACUSATÓRIA • PROCESSO Nº 001/2026</span>
+          <span class="charge-counter" id="chargeCounter">0 / 7 REVELADAS</span>
+        </div>
+        <h2 class="doc-title">3. AS SETE ACUSAÇÕES</h2>
+        <div class="charges-toolbar">
+          <button type="button" class="btn-secondary" id="revealNextChargeBtn">Revelar próxima acusação</button>
+          <button type="button" class="btn-link" id="revealAllChargesBtn">Mostrar todas</button>
+        </div>
+        <div class="charges-list" id="chargesList">
+          <section class="charge-card is-locked" data-charge="1">
+            <div class="charge-top"><h3 class="charge-title">ACUSAÇÃO 001 — MENTE EXTRAORDINARIAMENTE INQUIETA</h3><button type="button" class="charge-trigger">Abrir</button></div>
+            <p class="charge-text">Por possuir uma mente que parece nunca descansar e transformar os mais diferentes assuntos em conversas que poderiam durar horas.</p>
+          </section>
+          <section class="charge-card is-locked" data-charge="2">
+            <div class="charge-top"><h3 class="charge-title">ACUSAÇÃO 002 — EXCESSO DE DETERMINAÇÃO</h3><button type="button" class="charge-trigger">Abrir</button></div>
+            <p class="charge-text">Por demonstrar ambição, dedicação e determinação na busca pelos próprios sonhos e objetivos.</p>
+          </section>
+          <section class="charge-card is-locked" data-charge="3">
+            <div class="charge-top"><h3 class="charge-title">ACUSAÇÃO 003 — PARTICULARIDADES IMPOSSÍVEIS DE IGNORAR</h3><button type="button" class="charge-trigger">Abrir</button></div>
+            <p class="charge-text">Por possuir características, hábitos e pequenos detalhes tão próprios que se tornaram impossíveis de esquecer.</p>
+          </section>
+          <section class="charge-card is-locked" data-charge="4">
+            <div class="charge-top"><h3 class="charge-title">ACUSAÇÃO 004 — EMPOLGAÇÃO CONTAGIANTE</h3><button type="button" class="charge-trigger">Abrir</button></div>
+            <p class="charge-text">Por transformar assuntos cotidianos em conversas interessantes, especialmente quando fala sobre aquilo que ama.</p>
+          </section>
+          <section class="charge-card is-locked" data-charge="5">
+            <div class="charge-top"><h3 class="charge-title">ACUSAÇÃO 005 — INSPIRAÇÃO INVOLUNTÁRIA</h3><button type="button" class="charge-trigger">Abrir</button></div>
+            <p class="charge-text">Por despertar admiração por sua inteligência, sua fé, sua bondade e pela maneira como enxerga o futuro.</p>
+          </section>
+          <section class="charge-card is-locked" data-charge="6">
+            <div class="charge-top"><h3 class="charge-title">ACUSAÇÃO 006 — EXCESSO DE CARINHO E AFETO</h3><button type="button" class="charge-trigger">Abrir</button></div>
+            <p class="charge-text">Por demonstrar carinho, cuidado e atenção de maneiras capazes de fazer a promotora se sentir especial.</p>
+          </section>
+          <section class="charge-card is-locked" data-charge="7">
+            <div class="charge-top"><h3 class="charge-title">ACUSAÇÃO 007 — CONQUISTA DE UM LUGAR INSUBSTITUÍVEL</h3><button type="button" class="charge-trigger">Abrir</button></div>
+            <p class="charge-text">Por ser responsável por conquistar, sem perceber, um lugar insubstituível na vida da promotora.</p>
+          </section>
+        </div>
+      </article>
+    </section>
+
+    <section class="stage" data-stage="3" aria-label="Apresentação das provas">
+      <article class="document-sheet">
+        <div class="doc-header">
+          <span class="doc-tag">CUSTÓDIA RESERVADA • PROCESSO Nº 001/2026</span>
+          <span class="stamp-mini stamp-muted">RESERVADO</span>
+        </div>
+        <h2 class="doc-title">4. APRESENTAÇÃO DAS PROVAS</h2>
+        <div class="doc-body">
+          <p>O tribunal informa que nenhuma das acusações apresentadas foi formulada sem fundamento.</p>
+          <p>A promotoria reuniu registros, observações e evidências que demonstram que o réu possui características dignas de investigação.</p>
+          <p>Os documentos serão apresentados individualmente, cabendo ao tribunal analisar cada elemento antes de emitir sua decisão.</p>
+          <p class="authorization-line">A APRESENTAÇÃO DAS PROVAS ESTÁ AUTORIZADA.</p>
+        </div>
+        <aside class="communique-box" aria-label="Comunicado da promotoria">
+          <h3 class="communique-title">COMUNICADO DA PROMOTORIA</h3>
+          <p>Embora as sete provas tenham sido devidamente reunidas e identificadas, não foi possível realizar sua apresentação integral neste documento.</p>
+          <p>Por esse motivo, os registros permanecerão sob custódia da promotoria, disponíveis para consulta posterior, caso o réu manifeste interesse em conhecê-los.</p>
+          <p>Fica registrado, entretanto, que a ausência de exposição das provas não representa ausência de evidências.</p>
+          <p>A promotoria mantém todas as acusações.</p>
+        </aside>
+      </article>
+    </section>
+
+    <section class="stage" data-stage="4" aria-label="Depoimento da promotoria">
+      <article class="document-sheet testimony-sheet">
+        <div class="doc-header">
+          <span class="doc-tag">REGISTRO ORAL • PROCESSO Nº 001/2026</span>
+          <span class="stamp-mini">SOB JURAMENTO</span>
+        </div>
+        <h2 class="doc-title">5. DEPOIMENTO DA PROMOTORIA</h2>
+        <div class="doc-body testimony-body">
+          <p>Excelência,</p>
+          <p>A promotoria gostaria de registrar que as acusações apresentadas até aqui representam apenas uma pequena parte do que foi possível observar durante esta investigação.</p>
+          <p>Porque, quanto mais conheço o réu, mais percebo que não se trata apenas de uma pessoa com qualidades admiráveis. Trata-se de alguém que, mesmo sem perceber, consegue deixar marcas nos lugares mais inesperados da vida de outra pessoa.</p>
+          <p>E eu posso afirmar isso porque fui testemunha de cada uma dessas descobertas.</p>
+          <p>Eu testemunhei a maneira como sua mente funciona, como um pensamento leva a outro, como um assunto aparentemente simples pode se transformar em uma conversa que eu não gostaria que terminasse. Testemunhei sua empolgação quando fala daquilo que ama, sua determinação diante dos próprios objetivos e a seriedade com que enxerga o futuro que deseja construir.</p>
+          <p>Mas também testemunhei coisas que talvez não pareçam grandiosas para quem olha de fora.</p>
+          <p>A maneira como você demonstra carinho. O cuidado que existe nos seus gestos. A forma como consegue fazer alguém se sentir lembrado, acolhido e importante. E existe algo muito particular em receber esse carinho de você: não é apenas sobre o que você diz, mas sobre a pessoa que você é enquanto demonstra.</p>
+          <p>Eu poderia passar horas falando sobre suas qualidades, mas não quero que este depoimento seja apenas uma lista de motivos para admirá-lo. Quero que fique registrado que eu enxergo muito além daquilo que você costuma mostrar ao mundo.</p>
+          <p>Enxergo o homem que está construindo, os sonhos que carrega, as coisas pelas quais se esforça e até as pequenas partes de você que talvez nem imagine que alguém tenha percebido. Eu reparo. Guardo. Lembro. E, de alguma maneira, cada detalhe encontra um lugar especial dentro de mim.</p>
+          <p>Há algo que considero importante acrescentar a este processo: conhecer você me fez descobrir sentimentos que não se esgotam quando são colocados em palavras. Porque eu posso dizer que tenho orgulho de você hoje e, amanhã, encontrar mais uma razão para sentir esse orgulho. Posso dizer que admiro sua maneira de pensar e, depois, descobrir uma nova perspectiva sua que me faça admirá-lo ainda mais.</p>
+          <p>Meu amor por você não depende de encontrar uma frase bonita para defini-lo. Ele aparece também na vontade de conhecer cada vez mais quem você é, de compreender seus pensamentos, de acompanhar suas conquistas e de reconhecer o valor das coisas que talvez você mesmo não perceba em si.</p>
+          <p>Eu não quero amar apenas as suas melhores versões, aquelas que você apresenta quando tudo está bem. Quero que você saiba que também existe espaço para os seus dias difíceis, para suas dúvidas, para aquilo que ainda está aprendendo e para tudo o que faz parte de ser você. Não porque eu espere perfeição, mas justamente porque não preciso que você seja perfeito para reconhecer o quanto é especial.</p>
+          <p>E, se este tribunal exige uma justificativa para o tamanho da acusação principal, apresento aqui a minha: você se tornou alguém por quem eu tenho um carinho imenso, uma admiração que continua crescendo e um amor que sempre encontra novas maneiras de se expressar.</p>
+          <p>Por isso, Excelência, a promotoria reafirma todas as acusações. Não solicita redução de pena, não apresenta pedido de absolvição e não pretende retirar nenhuma das provas.</p>
+          <p>Pelo contrário, depois de tudo o que foi apresentado, considero que ainda existem motivos suficientes para acrescentar novas acusações.</p>
+          <p>E que fique registrado nos autos: eu amo o réu. Amo com uma profundidade que ainda estou descobrindo como traduzir em palavras. E, enquanto houver algo novo para conhecer nele, haverá também algo novo para dizer sobre o quanto ele é amado.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="stage" data-stage="5" aria-label="Deliberação e veredito">
+      <article class="document-sheet verdict-sheet">
+        <div class="doc-header">
+          <span class="doc-tag">TRIBUNAL ESPECIAL — PROCESSO Nº 001/2026</span>
+          <span class="stamp-mini">JULGAMENTO</span>
+        </div>
+        <h2 class="doc-title">6. DELIBERAÇÃO E VEREDITO</h2>
+        <div class="doc-body">
+          <p class="verdict-court-line">TRIBUNAL ESPECIAL — PROCESSO Nº 001/2026</p>
+          <p>Após a análise de todas as provas apresentadas, da manifestação da promotoria e do depoimento da testemunha, este tribunal considera encerrada a fase de instrução processual.</p>
+          <p>Os elementos reunidos demonstram a procedência das acusações. A promotoria apresentou provas consistentes, e o depoimento prestado reforçou a gravidade dos fatos.</p>
+          <p>Diante do exposto, o tribunal passa à leitura do veredito.</p>
+          <p class="decision-label">DECISÃO:</p>
+          <p>O réu, Gustavo, é considerado:</p>
+          <div class="verdict-seal-arena">
+            <button type="button" class="btn-primary verdict-trigger" id="stampVerdictBtn">Aplicar carimbo do veredito</button>
+            <div class="verdict-stamp" id="verdictStamp" aria-live="polite">
+              <span class="stamp-text">CULPADO.</span>
+            </div>
+          </div>
+          <p>Culpado de todas as acusações apresentadas neste processo.</p>
+          <p>Não houve insuficiência de provas. Não houve equívoco na identificação do acusado. E, definitivamente, não há fundamento para absolvição.</p>
+          <p>Passamos, portanto, à determinação da pena.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="stage" data-stage="6" aria-label="Sentença definitiva">
+      <article class="document-sheet sentence-sheet">
+        <div class="doc-header">
+          <span class="doc-tag">EXECUÇÃO IMEDIATA • PROCESSO Nº 001/2026</span>
+          <span class="stamp-mini">IRREVOGÁVEL</span>
+        </div>
+        <h2 class="doc-title">7. SENTENÇA DEFINITIVA</h2>
+        <div class="doc-body">
+          <p>Considerando a gravidade dos fatos e a impossibilidade de reparar os efeitos causados na vida da promotora, este tribunal determina que o réu cumpra as seguintes penalidades:</p>
+          <ul class="penalties-list">
+            <li>I. Receber todo o carinho, a admiração e o amor que lhe forem destinados pela promotora, sem prazo determinado para encerramento.</li>
+            <li>II. Ser surpreendido por declarações inesperadas, elogios espontâneos e demonstrações de afeto, inclusive quando acreditar que já ouviu todas elas.</li>
+            <li>III. Ter alguém que torça sinceramente por seus sonhos, celebre suas conquistas e reconheça até os pequenos passos que o aproximam de seus objetivos.</li>
+            <li>IV. Ser lembrado de seu próprio valor nos dias em que não conseguir enxergá-lo com tanta clareza.</li>
+            <li>V. Permitir que a promotora continue conhecendo suas particularidades, descobrindo novas razões para admirá-lo e registrando, sempre que possível, o privilégio que é tê-lo conhecido.</li>
+            <li>VI. Permanecer como réu em todos os futuros processos que envolvam excesso de carinho, admiração e amor.</li>
+          </ul>
+          <div class="dispositions-box">
+            <h3 class="dispositions-title">DISPOSIÇÕES FINAIS</h3>
+            <p>A promotoria declara não possuir interesse em recorrer da decisão, tampouco solicitar a redução da pena.</p>
+            <p>A sentença entra em vigor imediatamente, sendo considerada irrevogável quanto à culpabilidade do réu.</p>
+            <p class="edict-line">Publique-se. Registre-se. Cumpra-se.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="stage stage-epilogue" data-stage="7" aria-label="Página final — Fora dos autos">
+      <article class="document-sheet epilogue-sheet">
+        <div class="doc-header">
+          <span class="doc-tag">DOCUMENTO PARTICULAR • ACESSO EXCLUSIVO AO RÉU</span>
+          <span class="stamp-mini stamp-gold">FORA DOS AUTOS</span>
+        </div>
+        <h2 class="doc-title">8. PÁGINA FINAL — FORA DOS AUTOS</h2>
+        <div class="doc-body epilogue-body">
+          <p class="epilogue-lead">UMA ÚLTIMA OBSERVAÇÃO, GUSTAVO.</p>
+          <p>Talvez você tenha começado este julgamento sem entender muito bem como acabou se tornando o protagonista dele.</p>
+          <p>Mas existe uma razão para cada acusação, cada prova e cada palavra escrita nestas páginas.</p>
+          <p>Eu poderia simplesmente ter dito que amo você. Poderia ter escrito mais uma declaração, feito mais uma surpresa ou encontrado outra maneira de demonstrar o quanto você é importante para mim.</p>
+          <p>Mas quis fazer diferente.</p>
+          <p>Quis transformar em algo concreto um pouquinho de tudo aquilo que sinto e que, às vezes, nem as palavras conseguem alcançar.</p>
+          <p>Você é alguém que eu tenho o privilégio de conhecer. Alguém sobre quem ainda quero descobrir tantas coisas, ouvir tantas histórias e conhecer tantos detalhes.</p>
+          <p>E se existe uma coisa que eu espero que você leve deste julgamento, é a certeza de que sua existência não passa despercebida por mim. Eu vejo você, admiro você e sou muito grata por ter encontrado alguém como você.</p>
+          <p>No fim, talvez o maior privilégio deste processo não seja ter conseguido condená-lo.</p>
+          <p>Seja ter tido tantos motivos para escrever sobre você.</p>
+          <p>E, Gustavo, eu amo você. Amo muito, de uma maneira que nem sempre consigo traduzir em palavras, por mais que tente. É um amor que não se limita ao que já disse ou às declarações que você já recebeu de mim. Sempre existe mais para dizer, mais uma forma de demonstrar, mais um detalhe seu que me faz perceber o quanto amo ter conhecido você. Eu amo você por inteiro, amo a pessoa que você é e tenho um carinho tão imenso por você que, mesmo que eu escrevesse milhares de páginas, ainda sentiria que ficou faltando alguma coisa. Espero que nunca duvide da imensidão desse amor.</p>
+          <p class="signoff">Com amor,</p>
+          <p class="signature">A promotora que nunca teve a intenção de pedir sua absolvição.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="bottom-nav" id="bottomNav" hidden>
+    <button type="button" class="nav-btn" id="prevStageBtn">← Anterior</button>
+    <div class="stage-indicator" id="stageIndicator">Etapa 1 / 8</div>
+    <button type="button" class="nav-btn nav-next" id="nextStageBtn">Avançar →</button>
+  </footer>
+
+  <script>
+    (() => {
+      const STAGE_LABELS = [
+        "1. Capa", "2. Abertura do processo", "3. Sete acusações", "4. Apresentação das provas",
+        "5. Depoimento da promotoria", "6. Deliberação e veredito", "7. Sentença definitiva", "8. Fora dos autos"
+      ];
+      const stages = Array.from(document.querySelectorAll(".stage"));
+      const topbar = document.getElementById("topbar");
+      const bottomNav = document.getElementById("bottomNav");
+      const progressFill = document.getElementById("progressFill");
+      const stageIndicator = document.getElementById("stageIndicator");
+      const prevStageBtn = document.getElementById("prevStageBtn");
+      const nextStageBtn = document.getElementById("nextStageBtn");
+      const enterCaseBtn = document.getElementById("enterCaseBtn");
+      const drawer = document.getElementById("stageDrawer");
+      const drawerToggle = document.getElementById("drawerToggle");
+      const drawerClose = document.getElementById("drawerClose");
+      const drawerList = document.getElementById("drawerList");
+      const chargeCards = Array.from(document.querySelectorAll(".charge-card"));
+      const chargeCounter = document.getElementById("chargeCounter");
+      const revealNextChargeBtn = document.getElementById("revealNextChargeBtn");
+      const revealAllChargesBtn = document.getElementById("revealAllChargesBtn");
+      const stampVerdictBtn = document.getElementById("stampVerdictBtn");
+      const verdictStamp = document.getElementById("verdictStamp");
+      const audioToggle = document.getElementById("audioToggle");
+      const coverAudioToggle = document.getElementById("coverAudioToggle");
+
+      let currentStage = 0, audioEnabled = false, audioEngine = null;
+
+      function createAmbientPiano() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        let ctx = null, timerId = null, step = 0, playing = false;
+        const notes = [220.0, 261.63, 329.63, 293.66, 196.0, 246.94, 293.66, 220.0];
+        function playNote(freq, duration, gainPeak) {
+          if (!ctx || !playing) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator(), overtone = ctx.createOscillator(), gain = ctx.createGain(), overtoneGain = ctx.createGain();
+          osc.type = "sine"; osc.frequency.setValueAtTime(freq, now);
+          overtone.type = "triangle"; overtone.frequency.setValueAtTime(freq * 2, now);
+          overtoneGain.gain.setValueAtTime(0.08, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain); overtone.connect(overtoneGain); overtoneGain.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); overtone.start(now); osc.stop(now + duration + 0.05); overtone.stop(now + duration + 0.05);
+        }
+        function start() {
+          if (!ctx) ctx = new AudioCtx();
+          if (ctx.state === "suspended") ctx.resume();
+          playing = true;
+          const tick = () => {
+            if (!playing) return;
+            const freq = notes[step % notes.length];
+            playNote(freq, 2.8, 0.045);
+            if (step % 4 === 0) playNote(freq * 0.5, 4.2, 0.03);
+            step += 1;
+            timerId = window.setTimeout(tick, 1450);
+          };
+          tick();
+        }
+        function stop() { playing = false; if (timerId) { clearTimeout(timerId); timerId = null; } }
+        return { start, stop };
+      }
+
+      function syncAudioUI() {
+        const label = audioEnabled ? "Áudio: On" : "Áudio: Off";
+        audioToggle.setAttribute("aria-pressed", String(audioEnabled));
+        audioToggle.querySelector(".audio-label").textContent = label;
+        coverAudioToggle.setAttribute("aria-pressed", String(audioEnabled));
+        coverAudioToggle.textContent = audioEnabled ? "Trilha sonora opcional: ativada (desativar)" : "Trilha sonora opcional: ativar piano";
+      }
+
+      function toggleAudio() {
+        audioEnabled = !audioEnabled;
+        if (!audioEngine) audioEngine = createAmbientPiano();
+        if (audioEnabled) audioEngine && audioEngine.start();
+        else audioEngine && audioEngine.stop();
+        syncAudioUI();
+      }
+
+      function buildDrawer() {
+        drawerList.innerHTML = "";
+        STAGE_LABELS.forEach((label, idx) => {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button"; btn.className = "drawer-item-btn"; btn.textContent = label;
+          btn.addEventListener("click", () => { goToStage(idx); closeDrawer(); });
+          li.appendChild(btn); drawerList.appendChild(li);
+        });
+      }
+
+      function openDrawer() { drawer.hidden = false; drawerToggle.setAttribute("aria-expanded", "true"); }
+      function closeDrawer() { drawer.hidden = true; drawerToggle.setAttribute("aria-expanded", "false"); }
+
+      function goToStage(index) {
+        const clamped = Math.max(0, Math.min(stages.length - 1, index));
+        currentStage = clamped;
+        stages.forEach((el, i) => el.classList.toggle("is-active", i === clamped));
+        const isCover = clamped === 0;
+        topbar.hidden = isCover; bottomNav.hidden = isCover;
+        document.body.classList.toggle("epilogue-mood", clamped === stages.length - 1);
+        progressFill.style.width = `${((clamped + 1) / stages.length) * 100}%`;
+        stageIndicator.textContent = `Etapa ${clamped + 1} / ${stages.length}`;
+        prevStageBtn.disabled = clamped <= 1; nextStageBtn.disabled = clamped >= stages.length - 1;
+        Array.from(drawerList.querySelectorAll(".drawer-item-btn")).forEach((btn, i) => btn.classList.toggle("is-current", i === clamped));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function updateChargesCounter() {
+        const revealed = chargeCards.filter((c) => c.classList.contains("is-revealed")).length;
+        chargeCounter.textContent = `${revealed} / ${chargeCards.length} REVELADAS`;
+        revealNextChargeBtn.disabled = revealed >= chargeCards.length;
+      }
+
+      function revealCharge(card) { card.classList.remove("is-locked"); card.classList.add("is-revealed"); updateChargesCounter(); }
+
+      chargeCards.forEach((card) => card.querySelector(".charge-trigger").addEventListener("click", () => revealCharge(card)));
+      revealNextChargeBtn.addEventListener("click", () => { const next = chargeCards.find((c) => !c.classList.contains("is-revealed")); if (next) revealCharge(next); });
+      revealAllChargesBtn.addEventListener("click", () => chargeCards.forEach(revealCharge));
+      stampVerdictBtn.addEventListener("click", () => {
+        verdictStamp.classList.remove("is-stamped"); void verdictStamp.offsetWidth; verdictStamp.classList.add("is-stamped");
+        stampVerdictBtn.textContent = "Carimbo aplicado — revalidar";
+      });
+
+      enterCaseBtn.addEventListener("click", () => goToStage(1));
+      prevStageBtn.addEventListener("click", () => goToStage(currentStage - 1));
+      nextStageBtn.addEventListener("click", () => goToStage(currentStage + 1));
+      drawerToggle.addEventListener("click", openDrawer); drawerClose.addEventListener("click", closeDrawer);
+      audioToggle.addEventListener("click", toggleAudio); coverAudioToggle.addEventListener("click", toggleAudio);
+
+      buildDrawer(); updateChargesCounter(); syncAudioUI(); goToStage(0);
+    })();
+  </script>
+</body>
+</html>
